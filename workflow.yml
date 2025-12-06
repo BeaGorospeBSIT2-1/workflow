@@ -1,1 +1,38 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  description: "Cleanup task to remove temporary files in the workspace"
+  steps:
+    - name: cleanup-workspace
+      image: alpine:3.18
+      script: |
+        echo "Running cleanup..."
+        rm -rf /workspace/source/*
+        echo "Cleanup completed."
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose
+spec:
+  description: "Run Nose tests for the project"
+  workspaces:
+    - name: shared-workspace
+  steps:
+    - name: install-dependencies
+      image: python:3.11
+      script: |
+        pip install nose
+        echo "Dependencies installed."
+
+    - name: run-tests
+      image: python:3.11
+      workingDir: /workspace/shared-workspace
+      script: |
+        echo "Running Nose tests..."
+        nosetests -v || exit 1
+        echo "Nose tests finished."
 
